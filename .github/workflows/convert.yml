@@ -11,6 +11,14 @@ on:
         description: "Output .app name (default: <App>-Intel)"
         required: false
         type: string
+      output_format:
+        description: "Output package format"
+        required: false
+        default: "zip"
+        type: choice
+        options:
+          - zip
+          - dmg
       make_release:
         description: "Attach the converted app to a GitHub release"
         required: false
@@ -68,6 +76,10 @@ jobs:
           set -euo pipefail
           OUT_NAME='${{ inputs.output_name }}'
           [[ -n "$OUT_NAME" ]] || OUT_NAME="${{ steps.fetch.outputs.app_base }}-Intel"
+          case '${{ inputs.output_format }}' in
+            dmg) EXT=dmg ;;
+            *)   EXT=zip ;;
+          esac
           LOG_PATH="/tmp/app2intel.log"
           if bash app2intel.sh "${{ steps.fetch.outputs.app_path }}" "/tmp/$OUT_NAME.app" 2>&1 | tee "$LOG_PATH"; then
             # Drop the download quarantine flag, then re-sign over the cleaned bundle
@@ -77,6 +89,7 @@ jobs:
               echo "converted=true"
               echo "out_app=/tmp/$OUT_NAME.app"
               echo "out_name=$OUT_NAME"
+              echo "out_ext=$EXT"
             } >> "$GITHUB_OUTPUT"
           else
             statuses=("${PIPESTATUS[@]}")
@@ -98,19 +111,69 @@ jobs:
             fi
           fi
 
-      - name: Package converted app
+      - name: Verify Intel-only bundle
         if: ${{ steps.convert.outputs.converted == 'true' }}
         run: |
           set -euo pipefail
-          ditto -c -k --sequesterRsrc "${{ steps.convert.outputs.out_app }}" "/tmp/${{ steps.convert.outputs.out_name }}.zip"
-          ls -lh "/tmp/${{ steps.convert.outputs.out_name }}.zip"
+          APP="${{ steps.convert.outputs.out_app }}"
+          echo "== Verifying $APP =="
+          # 1. No arm64 slice may remain anywhere in the rebuilt bundle
+          BAD=0
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              *.dylib|*.so) ;;
+              *) [ -x "$f" ] || continue ;;
+            esac
+            info="$(lipo -info "$f" 2>/dev/null)" || continue
+            case "$info" in
+              *arm64*)
+                echo "FAIL: still contains an arm64 slice: ${f#$APP/} ($info)"
+                BAD=1 ;;
+            esac
+          done < <(find "$APP" -type f -print0)
+          [ "$BAD" -eq 0 ] || { echo "Verification failed: arm64 slices remain."; exit 1; }
+          echo "OK: every Mach-O binary is x86_64-only."
+          # 2. The rebuilt bundle's signature must verify
+          codesign --verify --deep --strict "$APP"
+          echo "OK: ad-hoc signature verifies."
+          # 3. The main executable must exist and be runnable
+          MAIN_EXE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Contents/Info.plist" 2>/dev/null || true)
+          if [ -n "$MAIN_EXE" ] && [ -x "$APP/Contents/MacOS/$MAIN_EXE" ]; then
+            echo "OK: main executable present: $MAIN_EXE ($(lipo -info "$APP/Contents/MacOS/$MAIN_EXE"))"
+          else
+            echo "FAIL: main executable '$MAIN_EXE' missing or not executable"; exit 1
+          fi
+          echo "== Bundle verified =="
 
-      - name: Upload Intel .app
+      - name: Package converted app
+        id: package
+        if: ${{ steps.convert.outputs.converted == 'true' }}
+        run: |
+          set -euo pipefail
+          APP="${{ steps.convert.outputs.out_app }}"
+          NAME="${{ steps.convert.outputs.out_name }}"
+          EXT="${{ steps.convert.outputs.out_ext }}"
+          OUT="/tmp/$NAME.$EXT"
+          if [[ "$EXT" == "dmg" ]]; then
+            echo "Building compressed disk image: $OUT"
+            STAGE=/tmp/dmg-stage
+            rm -rf "$STAGE" && mkdir -p "$STAGE"
+            ditto "$APP" "$STAGE/$NAME.app"
+            hdiutil create -volname "$NAME" -srcfolder "$STAGE" -ov -format UDZO -fs APFS "$OUT"
+            rm -rf "$STAGE"
+          else
+            echo "Building zip: $OUT"
+            ditto -c -k --sequesterRsrc "$APP" "$OUT"
+          fi
+          ls -lh "$OUT"
+          echo "out_file=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Intel package
         if: ${{ steps.convert.outputs.converted == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.convert.outputs.out_name }}
-          path: /tmp/${{ steps.convert.outputs.out_name }}.zip
+          path: ${{ steps.package.outputs.out_file }}
           retention-days: 30
 
       - name: Upload conversion report
@@ -127,8 +190,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          OUT_FILE="${{ steps.package.outputs.out_file }}"
+          EXT="${{ steps.convert.outputs.out_ext }}"
           TAG="intel-${{ steps.convert.outputs.out_name }}-$(date +%Y%m%d-%H%M%S)"
-          gh release create "$TAG" "/tmp/${{ steps.convert.outputs.out_name }}.zip" \
-            --title "${{ steps.convert.outputs.out_name }}" \
-            --notes "Intel (x86_64) build of **${{ steps.fetch.outputs.app_base }}**, converted from its Universal binary with app2intel. Ad-hoc signed — on first launch, right-click > Open if Gatekeeper complains."
+          gh release create "$TAG" "$OUT_FILE" \
+            --title "${{ steps.convert.outputs.out_name }} (Intel, .$EXT)" \
+            --notes "Intel (x86_64) build of **${{ steps.fetch.outputs.app_base }}**, converted from its Universal binary with app2intel and packaged as .$EXT. Ad-hoc signed — on first launch, right-click > Open if Gatekeeper complains."
           echo "Released: $TAG"
