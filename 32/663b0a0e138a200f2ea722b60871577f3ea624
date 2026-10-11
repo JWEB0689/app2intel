@@ -1,0 +1,86 @@
+.github/workflows/convert.yml
+  h_09a94a85c48a03 30
+.gitignore
+  h_09a94a85c48a03 1-13
+.kiro/specs/arm64-to-intel-app-converter/.config.kiro
+  h_09a94a85c48a03 1
+.kiro/specs/arm64-to-intel-app-converter/design.md
+  h_09a94a85c48a03 1-519
+.kiro/specs/arm64-to-intel-app-converter/requirements.md
+  h_09a94a85c48a03 1-108
+.kiro/specs/arm64-to-intel-app-converter/tasks.md
+  h_09a94a85c48a03 1-198
+.kiro/specs/arm64-to-intel-app-converter/tasks.meta.json
+  h_09a94a85c48a03 1-251
+README.md
+  h_09a94a85c48a03 3,5-17,19-21,24-33,36-40,45-78,80-81
+app2intel-converter/App/App2IntelApp.swift
+  h_09a94a85c48a03 1-18
+app2intel-converter/App/ContentView.swift
+  h_09a94a85c48a03 1-33
+app2intel-converter/Domain/BundleScanner.swift
+  h_09a94a85c48a03 1-113
+app2intel-converter/Domain/ConversionEngine.swift
+  h_09a94a85c48a03 1-115
+app2intel-converter/Domain/InputResolver.swift
+  h_09a94a85c48a03 1-158
+app2intel-converter/Domain/ProcessRunner.swift
+  h_09a94a85c48a03 1-102
+app2intel-converter/Domain/ToolLocator.swift
+  h_09a94a85c48a03 1-30
+app2intel-converter/Models/AppError.swift
+  h_09a94a85c48a03 1-104
+app2intel-converter/Models/ConversionWarning.swift
+  h_09a94a85c48a03 1-12
+app2intel-converter/Models/ScanResult.swift
+  h_09a94a85c48a03 1-37
+app2intel-converter/Models/ScannedBinary.swift
+  h_09a94a85c48a03 1-27
+app2intel-converter/Package.swift
+  h_09a94a85c48a03 1-47
+app2intel-converter/Tests/BundleScannerTests.swift
+  h_09a94a85c48a03 1-79
+app2intel-converter/Tests/ConversionEngineTests.swift
+  h_09a94a85c48a03 1-33
+app2intel-converter/Tests/ConverterViewModelTests.swift
+  h_09a94a85c48a03 1-45
+app2intel-converter/Tests/InputValidationTests.swift
+  h_09a94a85c48a03 1-30
+app2intel-converter/Tests/ProcessRunnerTests.swift
+  h_09a94a85c48a03 1-55
+app2intel-converter/Tests/ScanResultTests.swift
+  h_09a94a85c48a03 1-290
+app2intel-converter/Tests/TestRunner.swift
+  h_09a94a85c48a03 1-75
+app2intel-converter/Tests/TestSupport.swift
+  h_09a94a85c48a03 1-48
+app2intel-converter/Tests/ToolLocatorTests.swift
+  h_09a94a85c48a03 1-26
+app2intel-converter/ViewModel/ConverterViewModel.swift
+  h_09a94a85c48a03 1-210
+app2intel-converter/Views/ConversionProgressView.swift
+  h_09a94a85c48a03 1-43
+app2intel-converter/Views/DropTargetView.swift
+  h_09a94a85c48a03 1-79
+app2intel-converter/Views/ErrorView.swift
+  h_09a94a85c48a03 1-45
+app2intel-converter/Views/ScanResultView.swift
+  h_09a94a85c48a03 1-101
+app2intel-converter/Views/ScanningView.swift
+  h_09a94a85c48a03 1-35
+app2intel-converter/Views/SuccessView.swift
+  h_09a94a85c48a03 1-77
+app2intel-converter/build-app.sh
+  h_09a94a85c48a03 1-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "32663b0a0e138a200f2ea722b60871577f3ea624",
+  "prompts": {},
+  "humans": {
+    "h_09a94a85c48a03": {
+      "author": "Jweb0689 <49634855+JWEB0689@users.noreply.github.com>"
+    }
+  }
+}
