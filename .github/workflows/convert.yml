@@ -79,8 +79,12 @@ jobs:
               echo "out_name=$OUT_NAME"
             } >> "$GITHUB_OUTPUT"
           else
-            status=${PIPESTATUS[0]}
-            if [[ "$status" -eq 2 ]]; then
+            statuses=("${PIPESTATUS[@]}")
+            app_status=${statuses[0]}
+            tee_status=${statuses[1]}
+            if [[ "$tee_status" -ne 0 ]]; then
+              exit "$tee_status"
+            elif [[ "$app_status" -eq 2 ]]; then
               REPORT_PATH="/tmp/${OUT_NAME}-conversion-report.txt"
               cp "$LOG_PATH" "$REPORT_PATH"
               {
@@ -90,7 +94,7 @@ jobs:
               } >> "$GITHUB_OUTPUT"
               echo "Conversion skipped: app contains ARM64-only binaries and cannot be converted to Intel."
             else
-              exit "$status"
+              exit "$app_status"
             fi
           fi
 
