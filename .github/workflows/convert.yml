@@ -1,0 +1,103 @@
+name: Convert .app to Intel
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "App source: HTTPS URL to a .zip/.dmg, or a repo path like uploads/MyApp.zip"
+        required: true
+        type: string
+      output_name:
+        description: "Output .app name (default: <App>-Intel)"
+        required: false
+        type: string
+      make_release:
+        description: "Attach the converted app to a GitHub release"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  convert:
+    runs-on: macos-15
+    permissions:
+      contents: write # needed for gh release create
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+
+      - name: Fetch the app package
+        id: fetch
+        run: |
+          set -euo pipefail
+          SRC='${{ inputs.source }}'
+          mkdir -p /tmp/pkg /tmp/extracted
+          if [[ "$SRC" =~ ^https?:// ]]; then
+            echo "Downloading $SRC"
+            curl -fSL --retry 3 -o /tmp/pkg/package.bin "$SRC"
+          else
+            echo "Using repo file: $SRC"
+            [[ -f "$SRC" ]] || { echo "error: '$SRC' not found in repo"; exit 1; }
+            cp "$SRC" /tmp/pkg/package.bin
+          fi
+          # Try zip first, fall back to disk image (detect by trying, not by extension)
+          if ditto -x -k /tmp/pkg/package.bin /tmp/extracted 2>/tmp/zip.err && [[ -n "$(ls -A /tmp/extracted)" ]]; then
+            echo "Extracted as zip."
+          else
+            echo "Not a zip ($(head -c 200 /tmp/zip.err)), trying as disk image..."
+            rm -rf /tmp/extracted && mkdir -p /tmp/extracted
+            hdiutil attach -nobrowse -quiet -mountpoint /tmp/mnt /tmp/pkg/package.bin
+            trap 'hdiutil detach -quiet /tmp/mnt || true' EXIT
+            DMG_APP=$(find /tmp/mnt -maxdepth 2 -name '*.app' -type d | head -n 1)
+            [[ -n "$DMG_APP" ]] || { echo "error: no .app found in disk image"; exit 1; }
+            ditto "$DMG_APP" "/tmp/extracted/$(basename "$DMG_APP")"
+            hdiutil detach -quiet /tmp/mnt
+            trap - EXIT
+          fi
+          APP=$(find /tmp/extracted -maxdepth 4 -name '*.app' -type d | head -n 1)
+          [[ -n "$APP" ]] || { echo "error: no .app found after extraction:"; find /tmp/extracted -maxdepth 2 | head -n 20; exit 1; }
+          echo "Found app: $APP"
+          {
+            echo "app_path=$APP"
+            echo "app_base=$(basename "$APP" .app)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Convert to Intel
+        id: convert
+        run: |
+          set -euo pipefail
+          OUT_NAME='${{ inputs.output_name }}'
+          [[ -n "$OUT_NAME" ]] || OUT_NAME="${{ steps.fetch.outputs.app_base }}-Intel"
+          bash app2intel.sh "${{ steps.fetch.outputs.app_path }}" "/tmp/$OUT_NAME.app"
+          # Drop the download quarantine flag, then re-sign over the cleaned bundle
+          xattr -dr com.apple.quarantine "/tmp/$OUT_NAME.app" || true
+          codesign --force --deep --sign - "/tmp/$OUT_NAME.app"
+          {
+            echo "out_app=/tmp/$OUT_NAME.app"
+            echo "out_name=$OUT_NAME"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Package converted app
+        run: |
+          set -euo pipefail
+          ditto -c -k --sequesterRsrc "${{ steps.convert.outputs.out_app }}" "/tmp/${{ steps.convert.outputs.out_name }}.zip"
+          ls -lh "/tmp/${{ steps.convert.outputs.out_name }}.zip"
+
+      - name: Upload Intel .app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.convert.outputs.out_name }}
+          path: /tmp/${{ steps.convert.outputs.out_name }}.zip
+          retention-days: 30
+
+      - name: Create GitHub release
+        if: ${{ inputs.make_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="intel-${{ steps.convert.outputs.out_name }}-$(date +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" "/tmp/${{ steps.convert.outputs.out_name }}.zip" \
+            --title "${{ steps.convert.outputs.out_name }}" \
+            --notes "Intel (x86_64) build of **${{ steps.fetch.outputs.app_base }}**, converted from its Universal binary with app2intel. Ad-hoc signed — on first launch, right-click > Open if Gatekeeper complains."
+          echo "Released: $TAG"
