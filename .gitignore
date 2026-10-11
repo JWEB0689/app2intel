@@ -1,0 +1,13 @@
+# Build artifacts
+.build/
+DerivedData/
+*.db
+*.log
+*.app/
+
+# OS & IDE
+.DS_Store
+.vscode/
+
+# Temp
+/tmp/

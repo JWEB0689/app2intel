@@ -1,0 +1,251 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Create Xcode project and directory structure": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745238652
+      }
+    ],
+    "2.1 Create `Models/AppError.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745238891
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745248829
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745304665
+      }
+    ],
+    "2.2 Create `Models/ScannedBinary.swift` and `Models/ScanResult.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745239129
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745251354
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745607803
+      }
+    ],
+    "2.3 Create `Models/ConversionWarning.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745239396
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745253601
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745610299
+      }
+    ],
+    "2.4 Write property tests for `ScanResult.canConvert` and `ScanResult.alreadyIntelOnly`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745239773
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745614655
+      }
+    ],
+    "3.1 Create `Domain/ProcessRunner.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745239967
+      },
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745617046
+      }
+    ],
+    "3.2 Write property test for `ProcessRunner` stdout/stderr capture": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745240150
+      },
+      {
+        "executionId": "4deeb9f4-5181-437a-a519-78ca61103be3",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791749435336
+      }
+    ],
+    "4.1 Create `Domain/ToolLocator.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745240349
+      },
+      {
+        "executionId": "4deeb9f4-5181-437a-a519-78ca61103be3",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791749438237
+      }
+    ],
+    "4.2 Write property test for `ToolLocator`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745240581
+      }
+    ],
+    "5.1 Create `Domain/InputResolver.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745240777
+      }
+    ],
+    "5.2 Write property test for input type validation": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745240964
+      }
+    ],
+    "6.1 Create `Domain/BundleScanner.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745241157
+      }
+    ],
+    "6.2 Write property test for lipo output classification": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745241324
+      }
+    ],
+    "6.3 Write property test for file enumeration completeness": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745241505
+      }
+    ],
+    "7. Checkpoint — Domain layer complete": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745241706
+      }
+    ],
+    "8.1 Create `Domain/ConversionEngine.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745241906
+      }
+    ],
+    "8.2 Write property test for thinning coverage": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745242104
+      }
+    ],
+    "9.1 Create `ViewModel/ConverterViewModel.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745242274
+      }
+    ],
+    "9.2 Write property test for UI liveness after job completion": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745242452
+      }
+    ],
+    "10. Checkpoint — ViewModel and domain wired together": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745242629
+      }
+    ],
+    "11.1 Create `App/App2IntelApp.swift` and `App/ContentView.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745242802
+      }
+    ],
+    "11.2 Create `Views/DropTargetView.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745243006
+      }
+    ],
+    "11.3 Create `Views/ScanResultView.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745243229
+      }
+    ],
+    "11.4 Create `Views/ConversionProgressView.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745243592
+      }
+    ],
+    "11.5 Create `Views/SuccessView.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745243784
+      }
+    ],
+    "11.6 Create `Views/ErrorView.swift`": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745244083
+      }
+    ],
+    "12. Wire scanning and resolving status views": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745244319
+      }
+    ],
+    "13. Final checkpoint — Full integration": [
+      {
+        "executionId": "ca2a2ddb-e4f8-47ed-8b52-9d4dcb725cc2",
+        "chatSessionId": "sess_69c3b59a-a61e-4383-9c84-2262fcb88dc8",
+        "timestamp": 1791745244529
+      }
+    ]
+  }
+}
