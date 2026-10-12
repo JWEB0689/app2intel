@@ -1,7 +1,4 @@
 import Foundation
-#if canImport(XCTest)
-import XCTest
-#endif
 @testable import App2IntelKit
 
 final class BundleScannerTests: XCTestCase {
