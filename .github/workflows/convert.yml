@@ -27,7 +27,7 @@ on:
 
 jobs:
   convert:
-    runs-on: macos-13
+    runs-on: macos-15-intel
     permissions:
       contents: write # needed for gh release create
     steps:

@@ -1,0 +1,177 @@
+name: Desktop Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'desktop-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g., 1.0.0)'
+        required: true
+        default: '1.0.0'
+      attach_to_existing:
+        description: 'Attach to existing release tag (leave empty to create new)'
+        required: false
+        default: ''
+
+jobs:
+  build-macos:
+    name: Build macOS (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            arch: x64
+          - runner: macos-14
+            target: aarch64-apple-darwin
+            arch: arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Tests
+        working-directory: app2intel-converter
+        run: swift test
+
+      - name: Build app2intel-converter
+        working-directory: app2intel-converter
+        run: swift build -c release --product app2intel-converter
+
+      - name: Assemble .app Bundle
+        run: |
+          set -euo pipefail
+          APP="app2intel-converter.app"
+          rm -rf "$APP"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp "app2intel-converter/.build/release/app2intel-converter" "$APP/Contents/MacOS/app2intel-converter"
+          chmod +x "$APP/Contents/MacOS/app2intel-converter"
+          echo "APPL????" > "$APP/Contents/PkgInfo"
+
+          cat << 'EOF' > "$APP/Contents/Info.plist"
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>CFBundleDevelopmentRegion</key>
+              <string>en</string>
+              <key>CFBundleExecutable</key>
+              <string>app2intel-converter</string>
+              <key>CFBundleIdentifier</key>
+              <string>com.ruvnet.app2intel-converter</string>
+              <key>CFBundleInfoDictionaryVersion</key>
+              <string>6.0</string>
+              <key>CFBundleName</key>
+              <string>app2intel-converter</string>
+              <key>CFBundlePackageType</key>
+              <string>APPL</string>
+              <key>CFBundleShortVersionString</key>
+              <string>${{ github.event.inputs.version || '1.0.0' }}</string>
+              <key>CFBundleVersion</key>
+              <string>1</string>
+              <key>LSMinimumSystemVersion</key>
+              <string>14.0</string>
+              <key>NSPrincipalClass</key>
+              <string>NSApplication</string>
+              <key>NSHighResolutionCapable</key>
+              <true/>
+          </dict>
+          </plist>
+          EOF
+
+          codesign --force --deep --sign - "$APP"
+          VER="${{ github.event.inputs.version || '1.0.0' }}"
+          ditto -c -k --sequesterRsrc "$APP" "app2intel-converter-${VER}-macos-${{ matrix.arch }}.zip"
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app2intel-macos-${{ matrix.arch }}
+          path: app2intel-converter-*-macos-${{ matrix.arch }}.zip
+
+  build-macos-universal:
+    name: Build Universal macOS App & DMG
+    needs: build-macos
+    runs-on: macos-14
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Assemble Universal Bundle
+        run: |
+          set -euo pipefail
+          mkdir -p extracted/x64 extracted/arm64
+          unzip -q artifacts/app2intel-macos-x64/*.zip -d extracted/x64
+          unzip -q artifacts/app2intel-macos-arm64/*.zip -d extracted/arm64
+
+          APP="app2intel-converter.app"
+          rm -rf "$APP"
+          cp -R "extracted/arm64/app2intel-converter.app" "$APP"
+
+          lipo -create \
+            "extracted/x64/app2intel-converter.app/Contents/MacOS/app2intel-converter" \
+            "extracted/arm64/app2intel-converter.app/Contents/MacOS/app2intel-converter" \
+            -output "$APP/Contents/MacOS/app2intel-converter"
+
+          codesign --force --deep --sign - "$APP"
+          file "$APP/Contents/MacOS/app2intel-converter"
+          lipo -info "$APP/Contents/MacOS/app2intel-converter"
+
+          VER="${{ github.event.inputs.version || '1.0.0' }}"
+          ditto -c -k --keepParent "$APP" "app2intel-converter-${VER}-macos-universal.zip"
+          hdiutil create -volname "app2intel-converter" \
+            -srcfolder "$APP" \
+            -ov -format UDZO -fs APFS \
+            "app2intel-converter-${VER}-macos-universal.dmg"
+
+      - name: Upload Universal Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: app2intel-macos-universal
+          path: |
+            app2intel-converter-*-macos-universal.zip
+            app2intel-converter-*-macos-universal.dmg
+
+  create-release:
+    name: Create GitHub Release
+    needs: [build-macos, build-macos-universal]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: App2Intel Converter v${{ github.event.inputs.version || '1.0.0' }}
+          tag_name: ${{ github.event.inputs.attach_to_existing || github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: ${{ github.event.inputs.attach_to_existing == '' }}
+          files: |
+            release-artifacts/**/*.zip
+            release-artifacts/**/*.dmg
+          body: |
+            ## App2Intel Converter v${{ github.event.inputs.version || '1.0.0' }}
+
+            Native macOS drag-and-drop application to convert Universal (arm64 + x86_64) binaries to Intel-only (x86_64).
+
+            ### Downloads
+
+            | Architecture | Package |
+            |--------------|---------|
+            | Universal (Apple Silicon + Intel) | `app2intel-converter-*-macos-universal.dmg` or `.zip` |
+            | Intel (x86_64) | `app2intel-converter-*-macos-x64.zip` |
+            | Apple Silicon (arm64) | `app2intel-converter-*-macos-arm64.zip` |
