@@ -1,0 +1,14 @@
+app2intel-converter/Tests/TestSupport.swift
+  h_09a94a85c48a03 9,15,19,23,30,36,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "56963a5162dbfedb1817a6ad4efbd441c3be5f4d",
+  "prompts": {},
+  "humans": {
+    "h_09a94a85c48a03": {
+      "author": "Jweb0689 <49634855+JWEB0689@users.noreply.github.com>"
+    }
+  }
+}
