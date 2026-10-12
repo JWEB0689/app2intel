@@ -21,6 +21,7 @@ jobs:
     name: Build macOS (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - runner: macos-15-intel
@@ -35,7 +36,7 @@ jobs:
 
       - name: Run Tests
         working-directory: app2intel-converter
-        run: swift test
+        run: swift run app2intel-tests
 
       - name: Build app2intel-converter
         working-directory: app2intel-converter
