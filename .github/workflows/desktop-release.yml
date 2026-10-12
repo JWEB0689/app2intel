@@ -85,7 +85,7 @@ jobs:
 
           codesign --force --deep --sign - "$APP"
           VER="${{ github.event.inputs.version || '1.0.0' }}"
-          ditto -c -k --sequesterRsrc "$APP" "app2intel-converter-${VER}-macos-${{ matrix.arch }}.zip"
+          ditto -c -k --keepParent --sequesterRsrc "$APP" "app2intel-converter-${VER}-macos-${{ matrix.arch }}.zip"
 
       - name: Upload macOS Artifact
         uses: actions/upload-artifact@v4
@@ -110,13 +110,31 @@ jobs:
           unzip -q artifacts/app2intel-macos-x64/*.zip -d extracted/x64
           unzip -q artifacts/app2intel-macos-arm64/*.zip -d extracted/arm64
 
+          # Resolve .app directory whether unpacked with root folder or flat
+          if [ -d "extracted/arm64/app2intel-converter.app" ]; then
+            ARM_APP="extracted/arm64/app2intel-converter.app"
+          elif [ -d "extracted/arm64/Contents" ]; then
+            ARM_APP="extracted/arm64"
+          else
+            ARM_APP=$(find extracted/arm64 -name "*.app" -type d | head -n 1)
+          fi
+
+          if [ -d "extracted/x64/app2intel-converter.app" ]; then
+            X64_APP="extracted/x64/app2intel-converter.app"
+          elif [ -d "extracted/x64/Contents" ]; then
+            X64_APP="extracted/x64"
+          else
+            X64_APP=$(find extracted/x64 -name "*.app" -type d | head -n 1)
+          fi
+
           APP="app2intel-converter.app"
           rm -rf "$APP"
-          cp -R "extracted/arm64/app2intel-converter.app" "$APP"
+          mkdir -p "$APP"
+          cp -R "$ARM_APP/Contents" "$APP/"
 
           lipo -create \
-            "extracted/x64/app2intel-converter.app/Contents/MacOS/app2intel-converter" \
-            "extracted/arm64/app2intel-converter.app/Contents/MacOS/app2intel-converter" \
+            "$X64_APP/Contents/MacOS/app2intel-converter" \
+            "$ARM_APP/Contents/MacOS/app2intel-converter" \
             -output "$APP/Contents/MacOS/app2intel-converter"
 
           codesign --force --deep --sign - "$APP"
@@ -157,7 +175,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: App2Intel Converter v${{ github.event.inputs.version || '1.0.0' }}
-          tag_name: ${{ github.event.inputs.attach_to_existing || github.ref_name }}
+          tag_name: ${{ github.event.inputs.attach_to_existing || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('v{0}', github.event.inputs.version || '1.0.0') }}
           draft: false
           prerelease: false
           generate_release_notes: ${{ github.event.inputs.attach_to_existing == '' }}
