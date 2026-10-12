@@ -1,0 +1,14 @@
+.github/workflows/desktop-release.yml
+  h_09a94a85c48a03 88,113-129,132-133,136-137,178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "54ba5b685de5d1640b93dddd449468b715429b5b",
+  "prompts": {},
+  "humans": {
+    "h_09a94a85c48a03": {
+      "author": "Jweb0689 <49634855+JWEB0689@users.noreply.github.com>"
+    }
+  }
+}
