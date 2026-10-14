@@ -12,6 +12,9 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write # required: reusable_autofix.yml declares issues:write (it comments
+                # via the Issues API); GitHub fails the caller run at creation
+                # (startup_failure, zero jobs) if the caller grants less.
 
 jobs:
   fix:
