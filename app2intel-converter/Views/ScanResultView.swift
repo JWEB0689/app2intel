@@ -16,6 +16,7 @@ struct ScanResultView: View {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.title)
                         .foregroundStyle(.green)
+                        .accessibilityHidden(true) // Decorative image, hide from screen readers
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(sourceApp.lastPathComponent)

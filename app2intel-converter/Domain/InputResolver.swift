@@ -86,17 +86,16 @@ actor InputResolver {
                 throw AppError.hdiutilFailed(stderr: attachResult.stderr)
             }
 
-            defer {
-                Task {
-                    _ = await processRunner.run(
-                        executable: "/usr/bin/hdiutil",
-                        arguments: ["detach", "-quiet", mountDir.path]
-                    )
-                    try? FileManager.default.removeItem(at: mountDir)
-                }
+            let unmount = {
+                _ = await self.processRunner.run(
+                    executable: "/usr/bin/hdiutil",
+                    arguments: ["detach", "-quiet", mountDir.path]
+                )
+                try? FileManager.default.removeItem(at: mountDir)
             }
 
             guard let mountedApp = findAppBundle(in: mountDir, maxDepth: 2) else {
+                await unmount()
                 try? FileManager.default.removeItem(at: tempDir)
                 throw AppError.noAppFoundInPackage(url)
             }
@@ -106,6 +105,8 @@ actor InputResolver {
                 executable: "/usr/bin/ditto",
                 arguments: [mountedApp.path, copiedAppURL.path]
             )
+
+            await unmount()
 
             guard copyResult.exitCode == 0 else {
                 try? FileManager.default.removeItem(at: tempDir)
@@ -128,29 +129,23 @@ actor InputResolver {
 
         while !queue.isEmpty {
             let (currentURL, depth) = queue.removeFirst()
-            if depth > 0 && currentURL.pathExtension.lowercased() == "app" {
+            guard depth < maxDepth else { continue }
+
+            guard let contents = try? fileManager.contentsOfDirectory(
+                at: currentURL,
+                includingPropertiesForKeys: [.isDirectoryKey],
+                options: [.skipsHiddenFiles]
+            ) else { continue }
+
+            for child in contents {
                 var isDir: ObjCBool = false
-                if fileManager.fileExists(atPath: currentURL.path, isDirectory: &isDir), isDir.boolValue {
-                    return currentURL
+                guard fileManager.fileExists(atPath: child.path, isDirectory: &isDir), isDir.boolValue else {
+                    continue
                 }
-            }
-
-            if depth < maxDepth {
-                guard let contents = try? fileManager.contentsOfDirectory(
-                    at: currentURL,
-                    includingPropertiesForKeys: [.isDirectoryKey],
-                    options: [.skipsHiddenFiles]
-                ) else { continue }
-
-                for child in contents {
-                    var isDir: ObjCBool = false
-                    if fileManager.fileExists(atPath: child.path, isDirectory: &isDir), isDir.boolValue {
-                        if child.pathExtension.lowercased() == "app" {
-                            return child
-                        }
-                        queue.append((child, depth + 1))
-                    }
+                if child.pathExtension.lowercased() == "app" {
+                    return child
                 }
+                queue.append((child, depth + 1))
             }
         }
         return nil
