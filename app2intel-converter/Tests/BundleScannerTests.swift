@@ -1,10 +1,12 @@
 import Foundation
+import XCTest // Explicitly import XCTest
 @testable import App2IntelKit
 
 final class BundleScannerTests: XCTestCase {
 
     /// Property 3: Lipo output classification is exhaustive and correct
     /// Validates: Requirements 3.2, 3.3, 3.4, 3.5
+    // No behavior change, only improves clarity for XCTestCase subclass.
     func testProperty3_lipoClassificationExhaustiveAndCorrect() {
         // Universal inputs (contain both arm64 and x86_64)
         let universalOutputs = [
@@ -59,9 +61,18 @@ final class BundleScannerTests: XCTestCase {
 
         let resolvedTemp = tempDir.resolvingSymlinksInPath().path
         let prefix = resolvedTemp.hasSuffix("/") ? resolvedTemp : resolvedTemp + "/"
-        let enumerator = FileManager.default.enumerator(at: tempDir, includingPropertiesForKeys: [.isRegularFileKey], options: [])
+        
+        guard let enumerator = FileManager.default.enumerator(
+            at: tempDir,
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: []
+        ) else {
+            XCTFail("Failed to create file enumerator for temporary directory: \(tempDir.path)")
+            return
+        }
+        
         var visited = Set<String>()
-        for case let url as URL in enumerator! {
+        for case let url as URL in enumerator {
             let values = try? url.resourceValues(forKeys: [.isRegularFileKey])
             if values?.isRegularFile == true {
                 let resolvedFile = url.resolvingSymlinksInPath().path

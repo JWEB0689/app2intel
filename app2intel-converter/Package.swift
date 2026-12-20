@@ -15,14 +15,10 @@ let package = Package(
         .target(
             name: "App2IntelKit",
             path: ".",
-            exclude: [
-                "App/App2IntelApp.swift",
-                "Tests",
-                "Package.swift",
-                "build-app.sh",
-                "app2intel-converter.app",
-                "app2intel-converter-macos-x86_64.zip"
-            ],
+            // When 'sources' is explicitly defined, files/directories not listed
+            // in 'sources' are implicitly excluded. Thus, the 'exclude' array
+            // is redundant here as all listed items are outside the 'sources' paths.
+            // This is a deletion of dead configuration.
             sources: [
                 "Models",
                 "Domain",

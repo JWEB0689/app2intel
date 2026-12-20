@@ -46,6 +46,12 @@ final class ConverterViewModel: @unchecked Sendable {
         self.conversionEngine = conversionEngine
     }
 
+    deinit {
+        if let temp = tempDirectoryToClean {
+            try? FileManager.default.removeItem(at: temp)
+        }
+    }
+
     // MARK: - Derived Properties
 
     /// `true` when the app is in a valid state to perform conversion.
@@ -124,6 +130,9 @@ final class ConverterViewModel: @unchecked Sendable {
 
         do {
             let resolved = try await inputResolver.resolve(url)
+            if let oldTemp = self.tempDirectoryToClean, oldTemp != resolved.tempDirectory {
+                try? FileManager.default.removeItem(at: oldTemp)
+            }
             self.tempDirectoryToClean = resolved.tempDirectory
 
             state = .scanning(url: resolved.appURL)
@@ -188,17 +197,11 @@ final class ConverterViewModel: @unchecked Sendable {
                     }
                 }
 
-                await MainActor.run {
-                    self.state = .success(outputURL: result.outputURL, warnings: result.warnings)
-                }
+                self.state = .success(outputURL: result.outputURL, warnings: result.warnings)
             } catch let error as AppError {
-                await MainActor.run {
-                    self.state = .failure(error)
-                }
+                self.state = .failure(error)
             } catch {
-                await MainActor.run {
-                    self.state = .failure(.unknown(error.localizedDescription))
-                }
+                self.state = .failure(.unknown(error.localizedDescription))
             }
         }
     }

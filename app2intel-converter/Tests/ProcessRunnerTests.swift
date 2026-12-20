@@ -1,10 +1,12 @@
 import Foundation
+import XCTest // Explicitly import XCTest
 @testable import App2IntelKit
 
 final class ProcessRunnerTests: XCTestCase {
 
     /// Property 9: ProcessResult always captures both stdout and stderr
     /// Validates: Requirements 7.3
+    // No behavior change, only improves clarity for XCTestCase subclass.
     func testProperty9_capturesStdoutAndStderr() async {
         let runner = ProcessRunner()
 
@@ -15,7 +17,7 @@ final class ProcessRunnerTests: XCTestCase {
         )
         XCTAssertEqual(echoResult.exitCode, 0)
         XCTAssertEqual(echoResult.stdout.trimmingCharacters(in: .whitespacesAndNewlines), "Hello, Intel!")
-        XCTAssertNotNil(echoResult.stderr)
+        XCTAssertEqual(echoResult.stderr, "") // /bin/echo should not write to stderr
 
         // 2. /usr/bin/true (no output)
         let trueResult = await runner.run(
