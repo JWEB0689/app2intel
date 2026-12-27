@@ -88,7 +88,7 @@ jobs:
           ditto -c -k --keepParent --sequesterRsrc "$APP" "app2intel-converter-${VER}-macos-${{ matrix.arch }}.zip"
 
       - name: Upload macOS Artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: app2intel-macos-${{ matrix.arch }}
           path: app2intel-converter-*-macos-${{ matrix.arch }}.zip
@@ -149,7 +149,7 @@ jobs:
             "app2intel-converter-${VER}-macos-universal.dmg"
 
       - name: Upload Universal Artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: app2intel-macos-universal
           path: |
